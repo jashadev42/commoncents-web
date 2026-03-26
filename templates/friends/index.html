@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Friends — CommonCents{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Friends</h1>
+    <p class="text-gray-500 text-sm mt-0.5">{{ friends|length }} friend{{ 's' if friends|length != 1 }}</p>
+  </div>
+  <a href="{{ url_for('friends.search') }}"
+     class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+    + Find Friends
+  </a>
+</div>
+
+<!-- Pending incoming requests -->
+{% if pending_received %}
+  <div class="mb-8">
+    <h2 class="text-base font-semibold text-gray-800 mb-3">
+      Pending Requests
+      <span class="ml-1 bg-red-100 text-red-600 text-xs font-bold px-2 py-0.5 rounded-full">{{ pending_received|length }}</span>
+    </h2>
+    <div class="space-y-3">
+      {% for req in pending_received %}
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold">
+              {{ req.requester.username[0].upper() }}
+            </div>
+            <div>
+              <p class="font-medium text-gray-900">{{ req.requester.username }}</p>
+              <p class="text-xs text-gray-400">Sent you a friend request</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <form method="POST" action="{{ url_for('friends.accept_request', friendship_id=req.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                Accept
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('friends.decline_request', friendship_id=req.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                Decline
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<!-- Pending sent requests -->
+{% if pending_sent %}
+  <div class="mb-8">
+    <h2 class="text-base font-semibold text-gray-800 mb-3">Sent Requests</h2>
+    <div class="space-y-3">
+      {% for req in pending_sent %}
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 font-bold">
+            {{ req.receiver.username[0].upper() }}
+          </div>
+          <div>
+            <p class="font-medium text-gray-900">{{ req.receiver.username }}</p>
+            <p class="text-xs text-gray-400">Awaiting response</p>
+          </div>
+          <span class="ml-auto text-xs bg-yellow-100 text-yellow-700 font-medium px-2 py-0.5 rounded-full">Pending</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<!-- Friends list -->
+<div>
+  <h2 class="text-base font-semibold text-gray-800 mb-3">Your Friends</h2>
+  {% if friends %}
+    <div class="space-y-3">
+      {% for friend in friends %}
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold">
+              {{ friend.username[0].upper() }}
+            </div>
+            <div>
+              <p class="font-medium text-gray-900">{{ friend.username }}</p>
+              <p class="text-xs text-gray-400">{{ friend.points }} pts · joined {{ friend.created_at.strftime('%b %Y') }}</p>
+            </div>
+          </div>
+          <form method="POST" action="{{ url_for('friends.remove_friend', user_id=friend.id) }}"
+                onsubmit="return confirm('Remove {{ friend.username }} from friends?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="text-xs text-gray-400 hover:text-red-500 transition cursor-pointer">Remove</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white border border-dashed border-gray-300 rounded-2xl p-14 text-center text-gray-400">
+      <p class="text-4xl mb-3">👥</p>
+      <p class="font-medium">No friends yet.</p>
+      <a href="{{ url_for('friends.search') }}" class="text-brand-600 text-sm hover:underline mt-1 inline-block">
+        Search for people to add →
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

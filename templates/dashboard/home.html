@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — CommonCents{% endblock %}
+
+{% block content %}
+
+<!-- Header row -->
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Hey, {{ current_user.username }} 👋</h1>
+    <p class="text-gray-500 text-sm mt-0.5">Here's your savings overview.</p>
+  </div>
+  <a href="{{ url_for('goals.create') }}"
+     class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+    + New Goal
+  </a>
+</div>
+
+<!-- Stat cards -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
+  <div class="bg-white rounded-2xl border border-gray-200 p-5 text-center">
+    <p class="text-2xl font-bold text-brand-600">${{ "%.2f"|format(current_user.balance) }}</p>
+    <p class="text-xs text-gray-500 mt-1">Wallet balance</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 p-5 text-center">
+    <p class="text-2xl font-bold text-brand-600">${{ "%.2f"|format(total_saved) }}</p>
+    <p class="text-xs text-gray-500 mt-1">Total saved</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 p-5 text-center">
+    <p class="text-2xl font-bold text-brand-600">{{ active_goals|length }}</p>
+    <p class="text-xs text-gray-500 mt-1">Active goals</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 p-5 text-center">
+    <p class="text-2xl font-bold text-brand-600">{{ current_user.points }}</p>
+    <p class="text-xs text-gray-500 mt-1">Achievement pts</p>
+  </div>
+</div>
+
+<!-- Quick deposit -->
+<div class="bg-brand-50 border border-brand-200 rounded-2xl p-5 mb-10 flex flex-col sm:flex-row sm:items-center gap-4">
+  <div class="flex-1">
+    <p class="text-sm font-semibold text-brand-800">Add funds to your wallet</p>
+    <p class="text-xs text-brand-600 mt-0.5">Deposit money to contribute to your goals.</p>
+  </div>
+  <form method="POST" class="flex gap-2 items-center">
+    {{ deposit_form.hidden_tag() }}
+    {{ deposit_form.amount(class="w-32 px-3 py-2 rounded-lg border border-brand-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500", placeholder="$0.00") }}
+    {{ deposit_form.submit(class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition cursor-pointer") }}
+  </form>
+</div>
+
+<!-- Active goals -->
+<div class="mb-10">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-bold text-gray-800">Active Goals</h2>
+    <a href="{{ url_for('goals.index') }}" class="text-sm text-brand-600 hover:underline">View all</a>
+  </div>
+
+  {% if active_goals %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {% for goal in active_goals[:4] %}
+        <a href="{{ url_for('goals.detail', goal_id=goal.id) }}"
+           class="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md transition block">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full
+                {% if goal.goal_type == 'group' %}bg-purple-100 text-purple-700
+                {% else %}bg-brand-100 text-brand-700{% endif %}">
+                {{ goal.goal_type }}
+              </span>
+              <p class="font-semibold text-gray-900 mt-1">{{ goal.title }}</p>
+            </div>
+            {% if goal.is_overdue %}
+              <span class="text-xs text-red-500 font-medium">Overdue</span>
+            {% elif goal.days_left is not none %}
+              <span class="text-xs text-gray-400">{{ goal.days_left }}d left</span>
+            {% endif %}
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2 mb-2">
+            <div class="progress-bar bg-brand-500 h-2 rounded-full" style="width: {{ goal.progress_pct }}%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500">
+            <span>${{ "%.2f"|format(goal.current_amount) }} saved</span>
+            <span>{{ goal.progress_pct }}% of ${{ "%.2f"|format(goal.target_amount) }}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white border border-dashed border-gray-300 rounded-2xl p-10 text-center text-gray-400">
+      <p class="text-3xl mb-2">🎯</p>
+      <p class="font-medium">No active goals yet.</p>
+      <a href="{{ url_for('goals.create') }}" class="text-brand-600 text-sm hover:underline mt-1 inline-block">Create your first goal →</a>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Achievements -->
+<div class="mb-10">
+  <h2 class="text-lg font-bold text-gray-800 mb-4">Achievements</h2>
+  {% if achievements %}
+    <div class="flex flex-wrap gap-3">
+      {% for a in achievements %}
+        <div class="bg-white border border-yellow-200 rounded-xl px-4 py-2 flex items-center gap-2 text-sm"
+             title="{{ a.description }}">
+          <span class="text-lg">🏅</span>
+          <span class="font-medium text-gray-800">{{ a.name }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-sm text-gray-400">Complete goals and make contributions to earn achievements.</p>
+  {% endif %}
+</div>
+
+<!-- Completed goals -->
+{% if completed_goals %}
+<div>
+  <h2 class="text-lg font-bold text-gray-800 mb-4">Completed Goals 🎉</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    {% for goal in completed_goals %}
+      <a href="{{ url_for('goals.detail', goal_id=goal.id) }}"
+         class="bg-green-50 border border-green-200 rounded-2xl p-5 hover:shadow-md transition block">
+        <p class="font-semibold text-gray-800">{{ goal.title }}</p>
+        <p class="text-xs text-green-700 mt-1">${{ "%.2f"|format(goal.target_amount) }} reached ✅</p>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

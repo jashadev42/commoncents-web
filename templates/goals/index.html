@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}My Goals — CommonCents{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-gray-900">My Goals</h1>
+  <a href="{{ url_for('goals.create') }}"
+     class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+    + New Goal
+  </a>
+</div>
+
+<!-- Filter tabs -->
+<div class="flex flex-wrap gap-2 mb-6">
+  {% for type_val, type_label in [('all','All'), ('individual','Individual'), ('group','Group')] %}
+    <a href="{{ url_for('goals.index', type=type_val, status=filter_status) }}"
+       class="text-sm px-4 py-1.5 rounded-full border transition font-medium
+         {% if filter_type == type_val %}bg-brand-600 text-white border-brand-600
+         {% else %}bg-white text-gray-600 border-gray-300 hover:border-brand-400{% endif %}">
+      {{ type_label }}
+    </a>
+  {% endfor %}
+  <span class="mx-2 text-gray-300">|</span>
+  {% for status_val, status_label in [('active','Active'), ('complete','Completed'), ('all','All')] %}
+    <a href="{{ url_for('goals.index', type=filter_type, status=status_val) }}"
+       class="text-sm px-4 py-1.5 rounded-full border transition font-medium
+         {% if filter_status == status_val %}bg-gray-800 text-white border-gray-800
+         {% else %}bg-white text-gray-600 border-gray-300 hover:border-gray-500{% endif %}">
+      {{ status_label }}
+    </a>
+  {% endfor %}
+</div>
+
+<!-- Goal cards -->
+{% if goals %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    {% for goal in goals %}
+      <a href="{{ url_for('goals.detail', goal_id=goal.id) }}"
+         class="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md transition block">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full
+              {% if goal.goal_type == 'group' %}bg-purple-100 text-purple-700
+              {% else %}bg-brand-100 text-brand-700{% endif %}">
+              {{ goal.goal_type }}
+            </span>
+            {% if goal.is_complete %}
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700 ml-1">Complete</span>
+            {% elif goal.is_overdue %}
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-red-100 text-red-600 ml-1">Overdue</span>
+            {% endif %}
+            <p class="font-semibold text-gray-900 mt-1.5">{{ goal.title }}</p>
+            {% if goal.description %}
+              <p class="text-xs text-gray-400 mt-0.5 line-clamp-1">{{ goal.description }}</p>
+            {% endif %}
+          </div>
+          {% if goal.deadline and not goal.is_complete %}
+            <span class="text-xs text-gray-400 whitespace-nowrap ml-2">
+              {% if goal.days_left >= 0 %}{{ goal.days_left }}d left{% else %}{{ goal.days_left|abs }}d ago{% endif %}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="w-full bg-gray-100 rounded-full h-2 mb-2">
+          <div class="progress-bar h-2 rounded-full
+            {% if goal.is_complete %}bg-green-500{% else %}bg-brand-500{% endif %}"
+            style="width: {{ goal.progress_pct }}%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-500">
+          <span>${{ "%.2f"|format(goal.current_amount) }} saved</span>
+          <span>{{ goal.progress_pct }}% · ${{ "%.2f"|format(goal.target_amount) }} goal</span>
+        </div>
+
+        {% if goal.goal_type == 'group' %}
+          <p class="text-xs text-gray-400 mt-2">👥 {{ goal.members|length }} member{{ 's' if goal.members|length != 1 }}</p>
+        {% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="bg-white border border-dashed border-gray-300 rounded-2xl p-14 text-center text-gray-400">
+    <p class="text-4xl mb-3">🎯</p>
+    <p class="font-medium">No goals match this filter.</p>
+    <a href="{{ url_for('goals.create') }}" class="text-brand-600 text-sm hover:underline mt-2 inline-block">Create a new goal →</a>
+  </div>
+{% endif %}
+
+{% endblock %}

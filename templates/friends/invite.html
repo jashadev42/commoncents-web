@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Invite to {{ goal.title }} — CommonCents{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <div class="mb-6">
+    <a href="{{ url_for('goals.detail', goal_id=goal.id) }}" class="text-sm text-gray-400 hover:text-gray-600">← Back to goal</a>
+    <h1 class="text-2xl font-bold text-gray-900 mt-2">Invite friends</h1>
+    <p class="text-gray-500 text-sm mt-0.5">Add friends to <span class="font-semibold text-gray-700">{{ goal.title }}</span>.</p>
+  </div>
+
+  <!-- Current members -->
+  <div class="bg-white border border-gray-200 rounded-2xl p-5 mb-6">
+    <h2 class="text-sm font-semibold text-gray-700 mb-3">Current members ({{ goal.members|length }})</h2>
+    <div class="flex flex-wrap gap-2">
+      {% for member in goal.members %}
+        <div class="flex items-center gap-1.5 bg-gray-100 rounded-full px-3 py-1 text-sm text-gray-700">
+          <div class="w-5 h-5 rounded-full bg-brand-200 flex items-center justify-center text-brand-800 text-xs font-bold">
+            {{ member.username[0].upper() }}
+          </div>
+          {{ member.username }}
+          {% if member.id == goal.owner_id %}<span class="text-gray-400 text-xs">(owner)</span>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Friends to invite -->
+  {% if non_members %}
+    <h2 class="text-sm font-semibold text-gray-700 mb-3">Friends you can invite</h2>
+    <div class="space-y-3">
+      {% for friend in non_members %}
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold">
+              {{ friend.username[0].upper() }}
+            </div>
+            <div>
+              <p class="font-medium text-gray-900">{{ friend.username }}</p>
+              <p class="text-xs text-gray-400">{{ friend.points }} pts</p>
+            </div>
+          </div>
+          <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="user_id" value="{{ friend.id }}">
+            <button class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              Invite
+            </button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-white border border-dashed border-gray-300 rounded-2xl p-10 text-center text-gray-400">
+      <p class="text-3xl mb-2">👥</p>
+      {% if current_user.get_friends()|length == 0 %}
+        <p class="font-medium">You have no friends yet.</p>
+        <a href="{{ url_for('friends.search') }}" class="text-brand-600 text-sm hover:underline mt-1 inline-block">Find friends first →</a>
+      {% else %}
+        <p class="font-medium">All your friends are already in this goal!</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

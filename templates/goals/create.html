@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Create Goal — CommonCents{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <div class="mb-6">
+    <a href="{{ url_for('goals.index') }}" class="text-sm text-gray-400 hover:text-gray-600">← Back to goals</a>
+    <h1 class="text-2xl font-bold text-gray-900 mt-2">Create a new goal</h1>
+    <p class="text-gray-500 text-sm mt-0.5">Set a target and start saving towards it.</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-gray-200 p-8">
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+
+      <!-- Title -->
+      <div class="mb-5">
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.title.label.text }}</label>
+        {{ form.title(class="w-full px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 " + ("border-red-400" if form.title.errors else "border-gray-300"),
+                      placeholder="e.g. Vacation fund, New laptop...") }}
+        {% for error in form.title.errors %}
+          <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <!-- Description -->
+      <div class="mb-5">
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.description.label.text }}</label>
+        {{ form.description(class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none",
+                            rows=3, placeholder="Optional — what is this goal for?") }}
+      </div>
+
+      <!-- Target amount + deadline -->
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.target_amount.label.text }}</label>
+          {{ form.target_amount(class="w-full px-4 py-2.5 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 " + ("border-red-400" if form.target_amount.errors else "border-gray-300"),
+                                placeholder="500.00") }}
+          {% for error in form.target_amount.errors %}
+            <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+          {% endfor %}
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">{{ form.deadline.label.text }} <span class="text-gray-400">(optional)</span></label>
+          {{ form.deadline(class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500") }}
+        </div>
+      </div>
+
+      <!-- Goal type -->
+      <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.goal_type.label.text }}</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center gap-3 border border-gray-300 rounded-xl p-4 cursor-pointer hover:border-brand-400 transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+            <input type="radio" name="goal_type" value="individual" class="accent-brand-600"
+                   {% if not form.goal_type.data or form.goal_type.data == 'individual' %}checked{% endif %}>
+            <div>
+              <p class="text-sm font-semibold text-gray-800">Individual</p>
+              <p class="text-xs text-gray-400">Just you</p>
+            </div>
+          </label>
+          <label class="flex items-center gap-3 border border-gray-300 rounded-xl p-4 cursor-pointer hover:border-purple-400 transition has-[:checked]:border-purple-500 has-[:checked]:bg-purple-50">
+            <input type="radio" name="goal_type" value="group" class="accent-purple-600"
+                   {% if form.goal_type.data == 'group' %}checked{% endif %}>
+            <div>
+              <p class="text-sm font-semibold text-gray-800">Group</p>
+              <p class="text-xs text-gray-400">Invite friends</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      {{ form.submit(class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg text-sm transition cursor-pointer") }}
+    </form>
+  </div>
+</div>
+{% endblock %}
